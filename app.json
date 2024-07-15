@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "HelloWorld",
-    "slug": "expo-template-default",
+    "name": "profile-creator",
+    "slug": "profile-creator",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -13,13 +13,15 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nuwannara.profilecreator"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.nuwannara.profilecreator"
     },
     "web": {
       "bundler": "metro",
@@ -31,6 +33,18 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "11d45e9d-ada0-45e0-8290-243919f256c2"
+      }
+    },
+    "owner": "nuwan_nara",
+    "updates": {
+      "url": "https://u.expo.dev/11d45e9d-ada0-45e0-8290-243919f256c2"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
