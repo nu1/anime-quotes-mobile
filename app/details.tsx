@@ -1,10 +1,20 @@
+import { Background } from '@/components/Background';
 import { Character } from '@/components/Character';
-import { View, Text, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 
 export default function DetailsScreen() {
+
+  const [showCharacter, setShowCharacter] = useState(false);
+
+  const onBgAnimationDone = () => {
+    setShowCharacter(true);
+  }
+
   return (
     <View style={styles.container}>
-      <Character />
+      <Background onAnimationDone={onBgAnimationDone}/>
+      {showCharacter ? <Character /> : null}
     </View>
   );
 }

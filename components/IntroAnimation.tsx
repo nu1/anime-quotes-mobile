@@ -1,12 +1,14 @@
 import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 
+const ANIM_DURATION = 5000;
+
 export function IntroAnimation({onAnimationDone}: {onAnimationDone: () => void}) {
 
     const {width, height} = useWindowDimensions();
 
     setTimeout(() => {
         onAnimationDone();
-    }, 5000)
+    }, ANIM_DURATION)
 
     return(
         <View style={styles.container}>
