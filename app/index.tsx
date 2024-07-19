@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 export default function HomeScreen() {
 
 const onAnimationDone = () => {
-    router.replace('/details');
+    router.replace('/menu');
 }
 
   return (
