@@ -3,14 +3,13 @@ import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 const schema = a.schema({
   Story: a
     .model({
-      storyId: a.id().required(),
+      storyId: a.id(),
       title: a.string(),
       character: a.string(),
       quote: a.string(),
       synopsis: a.string(),
       characterThumbnailUrl: a.string(),
       storyThumbnailUrl: a.string(),
-      backgroundImageUrl: a.string(),
     })
     .authorization((allow) => [allow.guest()]),
 });
