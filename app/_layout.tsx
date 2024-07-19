@@ -49,6 +49,7 @@ export default function RootLayout() {
         <Stack.Screen name="menu" />
         <Stack.Screen name="raskin" />
         <Stack.Screen name="create" />
+        <Stack.Screen name="test" />
     </Stack>
     </ThemeProvider>
   );
