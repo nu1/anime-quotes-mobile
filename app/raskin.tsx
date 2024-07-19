@@ -2,6 +2,7 @@ import { View, StyleSheet, Text, Image, FlatList, ActivityIndicator, Button, use
 import type { Schema } from "../amplify/data/resource";
 import { generateClient } from "aws-amplify/data";
 import { useEffect, useState } from "react";
+import { router } from "expo-router";
 const client = generateClient<Schema>();
 
 
@@ -51,7 +52,9 @@ const fetchStories = async () => {
   },[]);
 
 
-  console.log(data);
+ const close = () => {
+   router.replace('Menu');
+  }
 
   return (
     <View style={styles.container}>

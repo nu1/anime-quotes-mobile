@@ -6,11 +6,14 @@ import { View, StyleSheet } from 'react-native';
 import Button, { ThemedButton } from "react-native-really-awesome-button";
 
 
-function MenuButtons({onExplorePressed, onCreatePressed}: {onExplorePressed: () => void, onCreatePressed: () => void}) {
+function MenuButtons({onExplorePressed, onCreatePressed, onTestPressed}: {onExplorePressed: () => void, onCreatePressed: () => void, onTestPressed: () => void}) {
   return (
     <View style={styles.menuButtons}>
         <ThemedButton onPress={onExplorePressed} name="bruce" type="anchor" style={styles.button}>Explore</ThemedButton>
+        <View style={{flexDirection:'row', justifyContent:'space-between'}}>
         <Button onPress={onCreatePressed}>Create</Button>
+        <Button onPress={onTestPressed}>Test</Button>
+        </View>
     </View>
   );
 }
@@ -33,11 +36,15 @@ export default function MenuScreen() {
     router.replace('/create');
   }
 
+  const onTestPressed = () => {
+    router.replace('/test');
+  }
+
   return (
     <View style={styles.container}>
       <Background onAnimationDone={onBgAnimationDone}/>
       {showCharacter ? <Character /> : null}
-      {showCharacter ? <MenuButtons onExplorePressed={onExplorePressed} onCreatePressed={onCreatePressed}/> : null}
+      {showCharacter ? <MenuButtons onExplorePressed={onExplorePressed} onCreatePressed={onCreatePressed} onTestPressed={onTestPressed}/> : null}
     </View>
   );
 }
