@@ -1,0 +1,54 @@
+import { ActivityIndicatorComponent, StyleSheet, View } from "react-native";
+import { LinearGradient } from 'expo-linear-gradient';
+import { Suspense } from 'react';
+import { ComicImagePanel } from "./ComicImagePanel";
+import { ComicTextPanel } from "./ComicTextPanel";
+
+const bgColors = ['#rgba(233,0,0,0.8)', 'rgba(0,189,0,0.8)', 'rgba(0,0,90,0.8)'];
+
+export default function StoryView({story}: {story: any}) {
+    // const randomColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+    return (
+    <View style={styles.container}>
+        <LinearGradient
+        // Background Linear Gradient
+        colors={[bgColors[0], 'yellow']}
+        style={styles.background}
+        />
+        <View style={styles.image}>
+            <ComicImagePanel image={{uri:story.characterThumbnailUrl}}/>
+        </View>
+        <View style={styles.space} />
+        <View style={styles.text}>
+            <ComicTextPanel text={story.quote}/>
+        </View>
+    </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        width: '100%',
+        height:'100%',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    background: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+    },
+    image:{
+        height: 300,
+        width: 250,
+    },
+    text:{
+        width: '90%',
+    },
+    space:{
+        height: 20,
+    }
+});

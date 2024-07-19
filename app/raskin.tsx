@@ -3,6 +3,7 @@ import type { Schema } from "../amplify/data/resource";
 import { generateClient } from "aws-amplify/data";
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
+import StoryView from "@/components/StoryView";
 const client = generateClient<Schema>();
 
 
@@ -15,6 +16,7 @@ export default function RaskinScreen() {
   const {width, height} = useWindowDimensions();
 
 const fetchStories = async () => {
+  console.log('fetching stories', data.length);
   const {
     data: stories,
     nextToken, // Repeat this API call with the nextToken until the returned nextToken is `null`
@@ -36,13 +38,9 @@ const fetchStories = async () => {
 
 
   const renderItem = ({ item } : {item: Schema["Story"]["type"]}) => {
-    console.log(item);
     return (
       <View style={[styles.pageContainer, {height, width}]}>
-        <Image source={{uri: `https://picsum.photos/${width}/${height}?blur`}} style={{width, height, position:'absolute'}} />
-        <Text>{item.title}</Text>
-        <Image source={{uri: item.characterThumbnailUrl!}} style={{width: 50, height: 50}} />
-        <Text>{item.character}</Text>
+        <StoryView story={item} />
       </View>
     );
   }
@@ -64,8 +62,7 @@ const fetchStories = async () => {
       renderItem={renderItem}
       onEndReached={fetchStories}
       pagingEnabled={true}
-      initialNumToRender={5}
-      windowSize={3}
+      windowSize={1}
     />
     </View>
   );
