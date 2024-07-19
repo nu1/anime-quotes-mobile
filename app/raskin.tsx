@@ -31,8 +31,6 @@ const fetchStories = async () => {
   }
 
   setPageTokens([...pageTokens, nextToken ?? null]);
-
-  console.log(stories);
   setData([...data, ...stories]);
 }
 

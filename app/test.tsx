@@ -1,6 +1,7 @@
 import { ComicImagePanel } from "@/components/ComicImagePanel";
 import { ComicTextPanel } from "@/components/ComicTextPanel";
-import { View, StyleSheet, Text } from "react-native";
+import { router } from "expo-router";
+import { View, StyleSheet, Text, Button } from "react-native";
 
 export default function TestScreen() {
     return (
@@ -12,6 +13,7 @@ export default function TestScreen() {
         <View style={{height:300, width:250}}>
         <ComicImagePanel image={{uri:"https://cdn.myanimelist.net/images/characters/2/400035.jpg"}}/>
         </View>
+        <Button title="Close" onPress={() => router.replace('menu')}/>
         </View>
     );
 }

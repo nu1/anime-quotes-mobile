@@ -21,10 +21,7 @@ const styles = StyleSheet.create({
         shadowOffset: {width:15, height: 15},
     },
     image:{
-        shadowColor: 'black',
-        shadowOpacity: 0.3,
         width:'100%',
         height:'100%',
-        shadowOffset: {width: 1, height: 1},
     }
 });
