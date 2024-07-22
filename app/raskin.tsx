@@ -1,50 +1,48 @@
 import { View, StyleSheet, Text, Image, FlatList, ActivityIndicator, Button, useWindowDimensions } from "react-native";
 import type { Schema } from "../amplify/data/resource";
 import { generateClient } from "aws-amplify/data";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import StoryView from "@/components/StoryView";
+import { useDatabase, FetchToken } from "@/hooks/useDatabase";
 const client = generateClient<Schema>();
 
 
 export default function RaskinScreen() {
 
-  const [hasMorePages, setHasMorePages] = useState(true);
   const [data, setData] = useState<Schema["Story"]["type"][]>([]);
-  const [pageTokens, setPageTokens] = useState<(string | null)[]>([null]);
+  const tokenRef = useRef<FetchToken>(null);
 
   const {width, height} = useWindowDimensions();
+  const {fetchStories} = useDatabase();
 
-const fetchStories = async () => {
-  console.log('fetching stories', data.length);
-  const {
-    data: stories,
-    nextToken, // Repeat this API call with the nextToken until the returned nextToken is `null`
-    errors
-  } = await client.models.Story.list({
-    limit: 10, // default value is 100
-    nextToken: pageTokens[pageTokens.length - 1]
-  });
-
-  if (!nextToken) {
-    setHasMorePages(false);
+const onEndReached = async () => {
+  if(tokenRef.current){
+    fetchData();
   }
+}
 
-  setPageTokens([...pageTokens, nextToken ?? null]);
+const fetchData = async () => {
+  const res = await fetchStories(tokenRef.current);
+  console.log(res?.stories.length, );
+  const token = res?.token;
+  const stories = res?.stories ?? [];
+  tokenRef.current = token;
   setData([...data, ...stories]);
+
 }
 
 
-  const renderItem = ({ item } : {item: Schema["Story"]["type"]}) => {
-    return (
-      <View style={[styles.pageContainer, {height, width}]}>
-        <StoryView story={item} />
-      </View>
-    );
-  }
+const renderItem = ({ item } : {item: Schema["Story"]["type"]}) => {
+  return (
+    <View style={[styles.pageContainer, {height, width}]}>
+      <StoryView story={item} />
+    </View>
+  );
+}
 
   useEffect(() => {
-    fetchStories()
+    fetchData()
   },[]);
 
 
@@ -58,9 +56,10 @@ const fetchStories = async () => {
       keyExtractor={(item) => item.id}
       data={data}
       renderItem={renderItem}
-      onEndReached={fetchStories}
+      onEndReached={onEndReached}
       pagingEnabled={true}
-      windowSize={1}
+      onEndReachedThreshold={0.5}
+      windowSize={3}
     />
     </View>
   );
@@ -82,4 +81,3 @@ const styles = StyleSheet.create({
       alignItems: 'center',
     },
   });
-  
