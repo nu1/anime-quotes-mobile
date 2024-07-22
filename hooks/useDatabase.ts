@@ -7,6 +7,7 @@ import { type Schema } from '@/amplify/data/resource'
 import database from '@react-native-firebase/database';
 
 const client = generateClient<Schema>();
+const PAGINATION_LIMIT = 10;
 
 type StoryData = {
     title: string,
@@ -16,6 +17,8 @@ type StoryData = {
     characterThumbnailUrl: string,
     storyThumbnailUrl: string
 }
+
+export type FetchToken =  string | null | undefined;
 
 export function useDatabase() {
 
@@ -50,5 +53,35 @@ export function useDatabase() {
         }
     }
 
-    return { createStory };
+    const fetchStoriesAmplify = async (nextToken?: FetchToken) => {
+        let stories: Schema['Story']['type'][] = [];
+        let token;
+        try {
+            const {data , nextToken : nextTokenRtn} = await client.models.Story.list({
+                limit: PAGINATION_LIMIT,
+                nextToken: nextToken
+            });
+            stories = data;
+            token = nextTokenRtn;
+        } catch (error) {
+            console.log(error);
+        } finally {
+            return {stories, token};
+        }
+
+    }
+
+    const fetchStoriesFirebase = async () => {
+    }
+
+    const fetchStories = async (nextToken?:FetchToken) => {
+        if(Constants.expoConfig?.extra?.backend === "firebase"){
+            return fetchStoriesAmplify(nextToken);
+        } else if (Constants.expoConfig?.extra?.backend === "amplify"){
+            return fetchStoriesAmplify(nextToken);
+        }
+    }
+
+
+    return { createStory, fetchStories };
 }
