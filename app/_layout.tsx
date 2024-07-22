@@ -4,34 +4,25 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
-
-// Import Amplify and the configuration file
-// This should move a separate file 
-import { Amplify } from "aws-amplify";
-import outputs from "../amplify_outputs.json";
-import { fetchAuthSession } from 'aws-amplify/auth';
-Amplify.configure(outputs);
-
 import { useColorScheme } from '@/hooks/useColorScheme';
+import '@/backend-config';
+import { useAuthentication } from '@/hooks/useAuthentication';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const { signInAnonymously } = useAuthentication();
+
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
     ComicNeue: require('../assets/fonts/ComicNeue-Regular.ttf'),
   });
 
   useEffect(() => {
-    session();
+    signInAnonymously();
   }, []);
-
-  const session = async () => {
-    const session = await fetchAuthSession();
-    console.log(session);
-  }
 
   useEffect(() => {
     if (loaded) {
