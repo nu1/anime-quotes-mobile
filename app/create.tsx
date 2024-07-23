@@ -23,6 +23,9 @@ export  default  function  CreateScreen() {
     }
 
     const createStoryAll = async() => {
+      // for (let i = 0; i < 50; i++) {
+      //   onPressCreateStory();
+      // }
     }
 
     const testApi = async() => {
