@@ -9,7 +9,7 @@ import database from '@react-native-firebase/database';
 const client = generateClient<Schema>();
 const PAGINATION_LIMIT = 10;
 
-type StoryData = {
+type StoryDataType = {
     title: string,
     character: string,
     quote: string,
@@ -18,10 +18,11 @@ type StoryData = {
     storyThumbnailUrl: string
 }
 
-export type FetchToken =  string | null | undefined;
+export type FetchTokenType =  string | null | undefined;
+
+export type StoryType = StoryDataType & { storyId: string } | Schema['Story']['type'];
 
 export function useDatabase() {
-
     const createStoryAmplify = async(storyData:Schema['Story']['createType']) => {
         try {
             const { errors, data: newStory } = await client.models.Story.create(storyData);
@@ -32,20 +33,20 @@ export function useDatabase() {
         } catch (error) {
             console.log(error);
         }
-
     }
 
-    const createStoryFirebase = async(storyData: StoryData) => {
-        const storyId = uuid.v4();
+    const createStoryFirebase = async(storyData: StoryDataType) => {
+        const storyId =  uuid.v4();
         const storyDataWithId = { storyId, ...storyData};
         try {
+            const ref = 
             await database().ref('stories/' + storyId).set(storyDataWithId);
         } catch (error) {
             console.log(error);
         }
     }
 
-    const createStory = async(storyData: StoryData) => {
+    const createStory = async(storyData: StoryDataType) => {
         if(Constants.expoConfig?.extra?.backend === "firebase"){
             createStoryFirebase(storyData);
         } else if (Constants.expoConfig?.extra?.backend === "amplify"){
@@ -53,7 +54,7 @@ export function useDatabase() {
         }
     }
 
-    const fetchStoriesAmplify = async (nextToken?: FetchToken) => {
+    const fetchStoriesAmplify = async (nextToken?: FetchTokenType) => {
         let stories: Schema['Story']['type'][] = [];
         let token;
         try {
@@ -71,12 +72,33 @@ export function useDatabase() {
 
     }
 
-    const fetchStoriesFirebase = async () => {
+    const fetchStoriesFirebase = async (nextToken?: FetchTokenType) => {
+        const fbPaginationLimit = PAGINATION_LIMIT + 1; // this is a workaround to compoensate for the fact that rn-firebase does not support startAfter
+        let stories: StoryType[] = [];
+        let token;
+        let snapshot;
+        try {
+            if(nextToken){
+                snapshot = await database().ref('stories').orderByKey().startAt(nextToken).limitToFirst(fbPaginationLimit).once('value');
+            }else{
+                snapshot = await database().ref('stories').orderByKey().limitToFirst(fbPaginationLimit).once('value');
+            }
+            snapshot.forEach((child) => {
+                stories.push(child.val());
+                return undefined;
+            });
+            const lastStory = stories.pop(); // remove the last story as it is the same as the first story in the next fetch
+            token = lastStory?.storyId;
+        } catch (error) {
+            console.log(error);
+        } finally {
+            return {stories, token};
+        }
     }
 
-    const fetchStories = async (nextToken?:FetchToken) => {
+    const fetchStories = async (nextToken?:FetchTokenType) => {
         if(Constants.expoConfig?.extra?.backend === "firebase"){
-            return fetchStoriesAmplify(nextToken);
+            return fetchStoriesFirebase(nextToken);
         } else if (Constants.expoConfig?.extra?.backend === "amplify"){
             return fetchStoriesAmplify(nextToken);
         }

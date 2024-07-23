@@ -1,17 +1,14 @@
 import { View, StyleSheet, Text, Image, FlatList, ActivityIndicator, Button, useWindowDimensions } from "react-native";
-import type { Schema } from "../amplify/data/resource";
-import { generateClient } from "aws-amplify/data";
 import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import StoryView from "@/components/StoryView";
-import { useDatabase, FetchToken } from "@/hooks/useDatabase";
-const client = generateClient<Schema>();
+import { useDatabase, FetchTokenType, StoryType } from "@/hooks/useDatabase";
 
 
 export default function RaskinScreen() {
 
-  const [data, setData] = useState<Schema["Story"]["type"][]>([]);
-  const tokenRef = useRef<FetchToken>(null);
+  const [data, setData] = useState<StoryType[]>([]);
+  const tokenRef = useRef<FetchTokenType>(null);
 
   const {width, height} = useWindowDimensions();
   const {fetchStories} = useDatabase();
@@ -24,7 +21,7 @@ const onEndReached = async () => {
 
 const fetchData = async () => {
   const res = await fetchStories(tokenRef.current);
-  console.log(res?.stories.length, );
+  //console.log(res?.stories.length, res?.token);
   const token = res?.token;
   const stories = res?.stories ?? [];
   tokenRef.current = token;
@@ -33,7 +30,7 @@ const fetchData = async () => {
 }
 
 
-const renderItem = ({ item } : {item: Schema["Story"]["type"]}) => {
+const renderItem = ({ item } : {item: StoryType}) => {
   return (
     <View style={[styles.pageContainer, {height, width}]}>
       <StoryView story={item} />
@@ -53,7 +50,7 @@ const renderItem = ({ item } : {item: Schema["Story"]["type"]}) => {
   return (
     <View style={styles.container}>
       <FlatList
-      keyExtractor={(item) => item.id}
+      keyExtractor={(item) => item.storyId!}
       data={data}
       renderItem={renderItem}
       onEndReached={onEndReached}
