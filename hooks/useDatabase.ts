@@ -117,7 +117,6 @@ export function useDatabase() {
         let token;
         try {
             const res = await axios.get(FETCH_STORIES, {params:{limit: PAGINATION_LIMIT, cursor:nextToken}});
-            console.log(JSON.stringify(res.data, null, 2));
             token = res?.data?.nextCursor;
             stories = res?.data?.stories;
         } catch (error) {
