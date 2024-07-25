@@ -24,6 +24,7 @@
     "@react-native-firebase/database": "^20.3.0",
     "@react-navigation/native": "^6.0.2",
     "aws-amplify": "^6.4.0",
+    "axios": "^1.7.2",
     "expo": "~51.0.8",
     "expo-build-properties": "~0.12.3",
     "expo-constants": "~16.0.1",

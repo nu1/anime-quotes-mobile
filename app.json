@@ -50,7 +50,8 @@
       "eas": {
         "projectId": "11d45e9d-ada0-45e0-8290-243919f256c2"
       },
-      "backend": "firebase" //<"amplify" | "firebase" | "bare">
+      "backend": "bare", //<"amplify" | "firebase" | "bare">
+      "baseUrl": "http://localhost:3000"
     },
     "owner": "nuwan_nara",
     "updates": {

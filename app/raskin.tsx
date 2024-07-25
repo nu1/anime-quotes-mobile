@@ -21,7 +21,7 @@ const onEndReached = async () => {
 
 const fetchData = async () => {
   const res = await fetchStories(tokenRef.current);
-  //console.log(res?.stories.length, res?.token);
+  console.log(res?.stories.length, res?.token);
   const token = res?.token;
   const stories = res?.stories ?? [];
   tokenRef.current = token;
