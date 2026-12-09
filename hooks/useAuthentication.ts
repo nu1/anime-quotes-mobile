@@ -18,17 +18,20 @@ export function useAuthentication() {
     }
 
     const signInAnonymously = async () => {
-        if(Constants.expoConfig?.extra?.backend === "firebase"){
-            signInAnonymouslyFirebase();
-        } else if (Constants.expoConfig?.extra?.backend === "amplify"){
-        /**
-         * Amplify Auth is configured to automatically obtain guest credentials once the device is online.
-         * So, there is no need to manually sign in anonymously.
-         * Let's fetch the current session to see if the user is signed in.
-         */
-            const session = await fetchAuthSession();
-            console.log('User signed in anonymously via Cognito');
-            console.log(session);
+        const backend = Constants.expoConfig?.extra?.backend;
+        if (backend === 'firebase') {
+            await signInAnonymouslyFirebase();
+        } else if (backend === 'amplify') {
+            /**
+             * Amplify Auth is configured to automatically obtain guest credentials once the device is online.
+             * Fetch the current session to initialize guest identity credentials.
+             */
+            try {
+                const session = await fetchAuthSession();
+                console.log('User signed in anonymously via Cognito:', session.identityId ?? 'no identityId');
+            } catch (error) {
+                console.log('Cognito guest auth failed:', error);
+            }
         }
     }
 

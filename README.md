@@ -1,50 +1,162 @@
-# Welcome to your Expo app 👋
+# Anime Quotes Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native (Expo) mobile application built to **evaluate and compare three mobile backend architectures** behind a single client interface (`useDatabase()` and `useAuthentication()`).
 
-## Get started
+The app’s primary feature—a full-screen, endless-scrolling anime quote feed (`FlatList` with `pagingEnabled` and `onEndReached` cursor pagination) paired with live quote generation—serves as a practical testbed for comparing cursor pagination semantics, anonymous/guest auth models, and developer experience across:
 
-1. Install dependencies
+1. **`bare` (Default)** — Self-hosted Express + MongoDB REST API ([`anime-quotes-server`](https://github.com/nu1/anime-quotes-server))
+2. **`firebase`** — Firebase Realtime Database + Firebase Anonymous Auth
+3. **`amplify`** — AWS Amplify Gen 2 (AppSync GraphQL + DynamoDB + Cognito Identity Pool guest IAM)
 
-   ```bash
-   npm install
-   ```
+> Companion API repository: **[nu1/anime-quotes-server](https://github.com/nu1/anime-quotes-server)**
 
-2. Start the app
+---
 
-   ```bash
-    npx expo start
-   ```
+## Backend Comparison
 
-In the output, you'll find options to open the app in a
+| Dimension | `bare` (Express + MongoDB) | `firebase` (RTDB) | `amplify` (Gen 2) |
+| :--- | :--- | :--- | :--- |
+| **Data Layer** | Express REST + Mongoose | Firebase Realtime Database | AppSync GraphQL + DynamoDB |
+| **Cursor Pagination** | Explicit `_id: { $gt: cursor }` query | `orderByKey()` + `startAt()` + `limitToFirst(N + 1)` overlap trim (no `startAfter` in RN Firebase) | Native opaque `nextToken` cursor |
+| **Auth Model** | Open local REST API | Firebase Anonymous Auth (`signInAnonymously`) | Cognito Guest IAM (`allow.guest()`) |
+| **Schema & IaC** | Mongoose schema (`storyModel.js`) | Schemaless JSON + `database.rules.json` | TypeScript schema (`amplify/data/resource.ts`) |
+| **Local Dev Setup** | Docker Compose (`mongo` + `api`) | Cloud Firebase project + native config files | `npx ampx sandbox` (ephemeral AWS stack) |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project Structure
 
-## Get a fresh project
+- `app/raskin.tsx` — Full-screen vertical pager / endless scroller consuming `fetchStories(nextToken)`
+- `app/create.tsx` — Single and batch quote generation (Animechan + AniList GraphQL enrichment)
+- `hooks/useDatabase.ts` — Unified `createStory` / `fetchStories` adapter switching on `backend`
+- `hooks/useAuthentication.ts` — Unified anonymous/guest sign-in adapter
+- `backend-config.ts` — Conditional Amplify / Firebase initialization
+- `app.config.js` — Dynamic Expo config reading `BACKEND`, `BASE_URL`, and local Firebase/Amplify files
+- `amplify/` — AWS Amplify Gen 2 auth and data resource definitions
+- `config/firebase/` — Example Firebase configs and Realtime Database rules
+- `scripts/seed-stories.ts` — CLI script to seed random anime quote stories into the `bare` server
 
-When you're ready, run:
+---
+
+## Quick Start (Default `bare` Backend + Docker)
+
+A fresh checkout defaults to `BACKEND=bare` pointing at `http://localhost:3000`, so you can run everything locally without any cloud accounts.
+
+### 1. Start the local server with Docker
+
+Clone and start the companion server ([`anime-quotes-server`](https://github.com/nu1/anime-quotes-server)):
 
 ```bash
-npm run reset-project
+git clone git@github.com:nu1/anime-quotes-server.git
+cd anime-quotes-server
+docker compose up -d --build
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Verify the server is healthy:
 
-## Learn more
+```bash
+curl http://localhost:3000/test
+# test ok
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+### 2. Install mobile dependencies & seed sample stories
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+cd anime-quotes-mobile
+npm install
+npm run seed -- 10
+```
 
-## Join the community
+> **Note:** On Android emulators, `localhost` refers to the emulator itself—use `BASE_URL=http://10.0.2.2:3000` when running the app (for seeding from your host machine, `http://127.0.0.1:3000` is used by default).
 
-Join our community of developers creating universal apps.
+### 3. Run the app
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Copy `.env.example` if you want to customize environment variables:
+
+```bash
+cp .env.example .env
+```
+
+Start Expo / build native dev client:
+
+```bash
+# Start Metro bundler with default bare backend
+npm run start:bare
+
+# Or build and run natively
+npm run ios
+BASE_URL=http://10.0.2.2:3000 npm run android
+```
+
+---
+
+## Optional: Switching to Firebase (Bring Your Own Account)
+
+The `firebase` backend uses `@react-native-firebase/app`, `@react-native-firebase/auth`, and `@react-native-firebase/database`, which require native configuration files from your own Firebase project.
+
+1. **Create a Firebase project** in the [Firebase Console](https://console.firebase.google.com/).
+2. **Enable Anonymous Authentication** (*Authentication → Sign-in method → Anonymous*).
+3. **Create a Realtime Database** (*Build → Realtime Database → Create Database*).
+   > **Important:** Enable Realtime Database **before** downloading the config files so `firebase_url` (`google-services.json`) and `DATABASE_URL` (`GoogleService-Info.plist`) are automatically included.
+4. **Apply database rules** using [`config/firebase/database.rules.json`](./config/firebase/database.rules.json) so authenticated/anonymous users can read and write `/stories`.
+5. **Register iOS & Android apps** using your bundle/package ID (default `com.animequotes.mobile`, or set `APP_BUNDLE_ID`), then download and place the files at:
+   - `config/firebase/GoogleService-Info.plist` (see [`GoogleService-Info.plist.example`](./config/firebase/GoogleService-Info.plist.example))
+   - `config/firebase/google-services.json` (see [`google-services.json.example`](./config/firebase/google-services.json.example))
+6. **Prebuild native projects** (required whenever native Firebase configs are added):
+   ```bash
+   npm run prebuild:clean
+   ```
+7. **Run with the `firebase` backend:**
+   ```bash
+   npm run start:firebase
+   # or build & run:
+   BACKEND=firebase npm run ios
+   BACKEND=firebase npm run android
+   ```
+
+---
+
+## Optional: Switching to AWS Amplify Gen 2 (Bring Your Own Account)
+
+The `amplify` backend uses the Gen 2 definitions in [`amplify/backend.ts`](./amplify/backend.ts) (Cognito guest IAM + AppSync + DynamoDB).
+
+1. **Configure AWS credentials** locally (via `aws configure` or SSO profile) with permissions to deploy Amplify Gen 2 / CDK stacks.
+2. **Start an Amplify sandbox** to deploy your personal backend and generate `amplify_outputs.json` (see [`amplify_outputs.example.json`](./amplify_outputs.example.json)):
+   ```bash
+   npm run amplify:sandbox
+   ```
+3. **Run the app with the `amplify` backend:**
+   ```bash
+   npm run start:amplify
+   # or build & run:
+   BACKEND=amplify npm run ios
+   BACKEND=amplify npm run android
+   ```
+
+---
+
+## Available Scripts
+
+| Script | Description |
+| :--- | :--- |
+| `npm start` | Start Expo dev server (uses `BACKEND` from `.env` or defaults to `bare`) |
+| `npm run start:bare` | Start Expo with `BACKEND=bare` |
+| `npm run start:firebase` | Start Expo with `BACKEND=firebase` |
+| `npm run start:amplify` | Start Expo with `BACKEND=amplify` |
+| `npm run amplify:sandbox` | Deploy/watch AWS Amplify Gen 2 sandbox (`npx ampx sandbox`) |
+| `npm run prebuild` / `prebuild:clean` | Generate native `ios/` and `android/` directories |
+| `npm run ios` / `android` / `web` | Build and launch on target platform |
+| `npm run seed -- <count>` | Seed `<count>` anime quote stories into the `bare` API |
+| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm run lint` | Run Expo linter |
+
+---
+
+## Secrets & Git Hygiene
+
+Sensitive and account-specific files are gitignored so credentials are never committed:
+
+- `.env` and `.env*.local`
+- `amplify_outputs*` and `amplifyconfiguration*` (only `amplify_outputs.example.json` is tracked)
+- `**/GoogleService-Info.plist` and `**/google-services.json` (only `.example` templates are tracked)
+- Native `/ios` and `/android` build directories
