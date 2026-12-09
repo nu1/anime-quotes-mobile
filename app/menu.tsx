@@ -1,7 +1,7 @@
 import { Background } from '@/components/Background';
 import { Character } from '@/components/Character';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { AwesomeButton } from '@/components/AwesomeButton';
 
@@ -20,13 +20,13 @@ function MenuButtons({onExplorePressed, onCreatePressed, onTestPressed}: {onExpl
 
 
 export default function MenuScreen() {
+  const params = useLocalSearchParams<{ skipAnimation?: string }>();
+  const skipAnimation = params.skipAnimation === 'true';
+  const [showCharacter, setShowCharacter] = useState(skipAnimation);
 
-  const [showCharacter, setShowCharacter] = useState(false);
-  
-
-  const onBgAnimationDone = () => {
+  const onBgAnimationDone = useCallback(() => {
     setShowCharacter(true);
-  }
+  }, []);
 
   const onExplorePressed = () => {
     router.replace('/raskin');
@@ -42,7 +42,7 @@ export default function MenuScreen() {
 
   return (
     <View style={styles.container}>
-      <Background onAnimationDone={onBgAnimationDone}/>
+      <Background onAnimationDone={onBgAnimationDone} skipAnimation={skipAnimation}/>
       {showCharacter ? <Character /> : null}
       {showCharacter ? <MenuButtons onExplorePressed={onExplorePressed} onCreatePressed={onCreatePressed} onTestPressed={onTestPressed}/> : null}
     </View>

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 type ButtonVariant = 'primary' | 'secondary' | 'default';
 
@@ -16,8 +16,11 @@ const VARIANT_STYLES: Record<ButtonVariant, { bg: string; border: string; text: 
   default: { bg: '#e6e8ec', border: '#aeb4be', text: '#1a1a1a' },
 };
 
+const PRESS_DEPTH = 4;
+
 /**
  * Lightweight 3D-styled Pressable button replacing react-native-really-awesome-button.
+ * Keeps outer wrapper height constant so pressing never triggers a layout jump.
  */
 export function AwesomeButton({
   onPress,
@@ -28,26 +31,30 @@ export function AwesomeButton({
   const palette = VARIANT_STYLES[variant];
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: palette.bg,
-          borderColor: palette.border,
-          borderBottomWidth: pressed ? 2 : 5,
-          transform: [{ translateY: pressed ? 3 : 0 }],
-        },
-        style,
-      ]}
-    >
-      <Text style={[styles.label, { color: palette.text }]}>{children}</Text>
-    </Pressable>
+    <View style={[styles.wrapper, { backgroundColor: palette.border }, style]}>
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.face,
+          {
+            backgroundColor: palette.bg,
+            borderColor: palette.border,
+            transform: [{ translateY: pressed ? PRESS_DEPTH : 0 }],
+          },
+        ]}
+      >
+        <Text style={[styles.label, { color: palette.text }]}>{children}</Text>
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
+  wrapper: {
+    borderRadius: 8,
+    paddingBottom: PRESS_DEPTH,
+  },
+  face: {
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 8,
