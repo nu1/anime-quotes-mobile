@@ -1,16 +1,19 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
+export type AwesomeButtonColors = { bg: string; border: string; text: string };
+
 type ButtonVariant = 'primary' | 'secondary' | 'default';
 
 type AwesomeButtonProps = {
   onPress?: () => void;
   children: ReactNode;
   variant?: ButtonVariant;
+  colors?: AwesomeButtonColors;
   style?: StyleProp<ViewStyle>;
 };
 
-const VARIANT_STYLES: Record<ButtonVariant, { bg: string; border: string; text: string }> = {
+const VARIANT_STYLES: Record<ButtonVariant, AwesomeButtonColors> = {
   primary: { bg: '#2f6fed', border: '#1d4db3', text: '#ffffff' },
   secondary: { bg: '#f5b800', border: '#b38300', text: '#1a1a1a' },
   default: { bg: '#e6e8ec', border: '#aeb4be', text: '#1a1a1a' },
@@ -26,9 +29,10 @@ export function AwesomeButton({
   onPress,
   children,
   variant = 'default',
+  colors,
   style,
 }: AwesomeButtonProps) {
-  const palette = VARIANT_STYLES[variant];
+  const palette = colors ?? VARIANT_STYLES[variant];
 
   return (
     <View style={[styles.wrapper, { backgroundColor: palette.border }, style]}>

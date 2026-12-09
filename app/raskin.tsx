@@ -1,9 +1,10 @@
 import { View, StyleSheet, Text, FlatList, Pressable, useWindowDimensions } from "react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StoryView from "@/components/StoryView";
+import { STORY_THEMES, shuffleThemes } from "@/constants/StoryThemes";
 import { useDatabase, FetchTokenType, StoryType } from "@/hooks/useDatabase";
 
 
@@ -15,6 +16,7 @@ export default function RaskinScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { fetchStories } = useDatabase();
+  const themeOrder = useMemo(() => shuffleThemes(STORY_THEMES), []);
 
   const onEndReached = async () => {
     if (tokenRef.current) {
@@ -33,10 +35,10 @@ export default function RaskinScreen() {
   }
 
 
-  const renderItem = ({ item }: { item: StoryType }) => {
+  const renderItem = ({ item, index }: { item: StoryType; index: number }) => {
     return (
       <View style={[styles.pageContainer, { height, width }]}>
-        <StoryView story={item} />
+        <StoryView story={item} theme={themeOrder[index % themeOrder.length]} />
       </View>
     );
   }
@@ -83,13 +85,13 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
-    backgroundColor: 'green',
+    backgroundColor: '#0F172A',
     justifyContent: 'center',
     alignItems: 'center',
   },
   pageContainer: {
     justifyContent: 'center',
-    backgroundColor: 'red',
+    backgroundColor: '#0F172A',
     alignItems: 'center',
   },
   backButton: {

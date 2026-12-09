@@ -1,11 +1,53 @@
 import { View, Text, StyleSheet } from "react-native";
+import {
+    DEFAULT_STORY_THEME,
+    getReadableTextColor,
+    isLightColor,
+} from "@/constants/StoryThemes";
 
-const bgColors = ['#7236f5', '#f57236', '#36f573', '#f536f5', '#f5f536', '#36f5f5', '#f57336', '#f5f5f5'];
+type ComicTextPanelProps = {
+    text: string;
+    showMoreText?: boolean;
+    backgroundColor?: string;
+    moreTextBackgroundColor?: string;
+    textColor?: string;
+    borderColor?: string;
+};
 
-export  function ComicTextPanel({text, showMoreText}: {text: string, showMoreText?: boolean}) {
+export function ComicTextPanel({
+    text,
+    showMoreText,
+    backgroundColor,
+    moreTextBackgroundColor,
+    textColor,
+    borderColor,
+}: ComicTextPanelProps) {
+    const activeBackgroundColor = showMoreText
+        ? (moreTextBackgroundColor ?? DEFAULT_STORY_THEME.synopsisPanelBg)
+        : (backgroundColor ?? DEFAULT_STORY_THEME.quotePanelBg);
+    const activeTextColor = textColor ?? getReadableTextColor(activeBackgroundColor);
+    const activeBorderColor = borderColor ?? (showMoreText
+        ? DEFAULT_STORY_THEME.synopsisBorderColor
+        : DEFAULT_STORY_THEME.quoteBorderColor);
+    const useLightTextShadow = isLightColor(activeTextColor);
+
     return (
-        <View style={[styles.container, showMoreText ? styles.moreText : styles.lessText]}>
-        <Text style={styles.text}>{text}</Text>
+        <View
+            style={[
+                styles.container,
+                showMoreText ? styles.moreText : styles.lessText,
+                { backgroundColor: activeBackgroundColor, borderColor: activeBorderColor },
+            ]}
+        >
+            <Text
+                style={[
+                    styles.text,
+                    useLightTextShadow && styles.lightTextShadow,
+                    { color: activeTextColor },
+                ]}
+            >
+                {text}
+            </Text>
         </View>
     );
 }
@@ -18,25 +60,24 @@ const styles = StyleSheet.create({
         minHeight: 70,
         shadowColor: 'black',
         shadowOpacity: 0.4,
-        shadowOffset: {width:15, height: 15},
+        shadowOffset: { width: 15, height: 15 },
+        elevation: 6,
         borderRadius: 10,
-        borderColor:'white',
         borderWidth: 1,
     },
-    text:{
+    text: {
         fontFamily: 'ComicNeue',
         fontSize: 20,
-        shadowColor: 'black',
-        shadowOpacity: 0.3,
-        shadowOffset: {width: 1, height: 1},
-        color: 'white',
     },
-    moreText:{
+    lightTextShadow: {
+        textShadowColor: 'rgba(0, 0, 0, 0.3)',
+        textShadowOffset: { width: 1, height: 1 },
+        textShadowRadius: 1,
+    },
+    moreText: {
         maxHeight: 500,
-        backgroundColor: bgColors[1],
     },
-    lessText:{
+    lessText: {
         maxHeight: 300,
-        backgroundColor: bgColors[3],
     }
 });

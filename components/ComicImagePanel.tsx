@@ -1,11 +1,20 @@
-import { View, Text, StyleSheet, Image, ImageSourcePropType } from "react-native";
+import { View, StyleSheet, Image, ImageSourcePropType } from "react-native";
+import { DEFAULT_STORY_THEME } from "@/constants/StoryThemes";
 
-const bgColors = ['#7236f5', '#f57236', '#36f573', '#f536f5', '#f5f536', '#36f5f5', '#f57336', '#f5f5f5'];
+type ComicImagePanelProps = {
+    image: ImageSourcePropType;
+    backgroundColor?: string;
+    borderColor?: string;
+};
 
-export  function ComicImagePanel({image}: {image: ImageSourcePropType}) {
+export function ComicImagePanel({
+    image,
+    backgroundColor = DEFAULT_STORY_THEME.imagePanelBg,
+    borderColor = DEFAULT_STORY_THEME.imagePanelBorder,
+}: ComicImagePanelProps) {
     return (
-        <View style={[styles.container, {backgroundColor:bgColors[5]}]}>
-        <Image source={image} style={styles.image} />
+        <View style={[styles.container, { backgroundColor, borderColor }]}>
+            <Image source={image} style={styles.image} />
         </View>
     );
 }
@@ -16,12 +25,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 20,
         minHeight: 70,
+        borderWidth: 2,
+        borderRadius: 10,
         shadowColor: 'black',
         shadowOpacity: 0.4,
-        shadowOffset: {width:15, height: 15},
+        shadowOffset: { width: 15, height: 15 },
+        elevation: 6,
     },
-    image:{
-        width:'100%',
-        height:'100%',
+    image: {
+        width: '100%',
+        height: '100%',
+        borderRadius: 6,
     }
 });
