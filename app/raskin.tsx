@@ -1,6 +1,8 @@
-import { View, StyleSheet, Text, Image, FlatList, ActivityIndicator, Button, useWindowDimensions } from "react-native";
+import { View, StyleSheet, Text, FlatList, Pressable, useWindowDimensions } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StoryView from "@/components/StoryView";
 import { useDatabase, FetchTokenType, StoryType } from "@/hooks/useDatabase";
 
@@ -11,6 +13,7 @@ export default function RaskinScreen() {
   const tokenRef = useRef<FetchTokenType>(null);
 
   const {width, height} = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const {fetchStories} = useDatabase();
 
 const onEndReached = async () => {
@@ -44,11 +47,23 @@ const renderItem = ({ item } : {item: StoryType}) => {
 
 
  const close = () => {
-   router.replace('/menu');
+   router.replace({ pathname: '/menu', params: { skipAnimation: 'true' } });
   }
 
   return (
     <View style={styles.container}>
+      <Pressable
+        onPress={close}
+        accessibilityRole="button"
+        accessibilityLabel="Back to menu"
+        style={({ pressed }) => [
+          styles.backButton,
+          { top: insets.top + 12, opacity: pressed ? 0.7 : 1 },
+        ]}
+      >
+        <Ionicons name="arrow-back" size={20} color="#fff" />
+        <Text style={styles.backText}>Back</Text>
+      </Pressable>
       <FlatList
       keyExtractor={(item, index) => (item as any).storyId ?? (item as any)._id ?? (item as any).id ?? String(index)}
       data={data}
@@ -76,5 +91,22 @@ const styles = StyleSheet.create({
       justifyContent: 'center',
       backgroundColor: 'red',
       alignItems: 'center',
+    },
+    backButton: {
+      position: 'absolute',
+      left: 16,
+      zIndex: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: 'rgba(0,0,0,0.55)',
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 20,
+    },
+    backText: {
+      color: '#fff',
+      fontSize: 15,
+      fontWeight: '600',
     },
   });
