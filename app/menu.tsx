@@ -3,16 +3,16 @@ import { Character } from '@/components/Character';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import Button, { ThemedButton } from "react-native-really-awesome-button";
+import { AwesomeButton } from '@/components/AwesomeButton';
 
 
 function MenuButtons({onExplorePressed, onCreatePressed, onTestPressed}: {onExplorePressed: () => void, onCreatePressed: () => void, onTestPressed: () => void}) {
   return (
     <View style={styles.menuButtons}>
-        <ThemedButton onPress={onExplorePressed} name="bruce" type="anchor" style={styles.button}>Explore</ThemedButton>
+        <AwesomeButton onPress={onExplorePressed} variant="primary" style={styles.button}>Explore</AwesomeButton>
         <View style={{flexDirection:'row', justifyContent:'space-between'}}>
-        <Button onPress={onCreatePressed}>Create</Button>
-        <Button onPress={onTestPressed}>Test</Button>
+        <AwesomeButton onPress={onCreatePressed} variant="default">Create</AwesomeButton>
+        <AwesomeButton onPress={onTestPressed} variant="default">Test</AwesomeButton>
         </View>
     </View>
   );

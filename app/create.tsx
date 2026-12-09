@@ -1,99 +1,81 @@
-import { View, StyleSheet, Text, Button } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { useDatabase } from "@/hooks/useDatabase";
+import { AwesomeButton } from "@/components/AwesomeButton";
+import { useStoryGenerator } from "@/hooks/useStoryGenerator";
 
+export default function CreateScreen() {
+  const { generateOne, generateBatch, isGenerating, status, error } = useStoryGenerator();
 
-export  default  function  CreateScreen() {
-
-    const { createStory } = useDatabase();
-
-    const onPressCreateStory = async() => {
-        const res = await getQuote();
-        const quote = res[0];
-        const storyData = {
-            title:quote.anime,
-            character: quote.character,
-            quote: quote.quote,
-            synopsis: quote.synopsis,
-            characterThumbnailUrl: quote.character_thumbnail_url,
-            storyThumbnailUrl: quote.story_thumbnail_url
-        }
-        createStory(storyData);
-
-    }
-
-    const createStoryAll = async() => {
-      // for (let i = 0; i < 50; i++) {
-      //   onPressCreateStory();
-      // }
-    }
-
-    const testApi = async() => {
-      const url = 'https://anipapers.p.rapidapi.com/wallpapers/%7Bid%7D/';
-      const options = {
-        method: 'GET',
-        headers: {
-          'x-rapidapi-key': 'pvF06XeAebmshxzgRmA33YOoqXASp1HhcQAjsnBUpGBsuRkQfa',
-          'x-rapidapi-host': 'anipapers.p.rapidapi.com'
-        }
-      };
-      try {
-        const response = await fetch(url, options);
-        const result = await response.text();
-        console.log(result);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
-
-    const getImage = () => {
-        fetch('https://pic.re/image', {method: "POST"})
-          .then(response => response.json())
-          .then(data => console.log(data))
-      }
-    
-      const getQuote = async() => {
-        const url = 'https://anime-quotes5.p.rapidapi.com/api.php?random=random';
-        const options = {
-          method: 'GET',
-          headers: {
-            'x-rapidapi-key': 'pvF06XeAebmshxzgRmA33YOoqXASp1HhcQAjsnBUpGBsuRkQfa',
-            'x-rapidapi-host': 'anime-quotes5.p.rapidapi.com'
-          }
-        };
-        
-        try {
-          const response = await fetch(url, options);
-          const result = await response.json();
-          return result;
-        } catch (error) {
-          console.error(error);
-        }
-      }
-
-      const navigateToMenu = () => {
-        router.replace('menu');
-      }
-
+  const navigateToMenu = () => {
+    router.replace('/menu');
+  };
 
   return (
     <View style={styles.container}>
-      <Button title="Create Story 1" onPress={onPressCreateStory} />
-      <Button title="Create Story All" onPress={createStoryAll} />
-      <Button title="Go Back" onPress={navigateToMenu} />
+      <View style={styles.actions}>
+        <AwesomeButton
+          onPress={isGenerating ? undefined : generateOne}
+          variant="primary"
+          style={[styles.button, isGenerating && styles.disabled]}
+        >
+          Create Story
+        </AwesomeButton>
+        <AwesomeButton
+          onPress={isGenerating ? undefined : () => generateBatch(5)}
+          variant="secondary"
+          style={[styles.button, isGenerating && styles.disabled]}
+        >
+          Create 5 Stories
+        </AwesomeButton>
+        <AwesomeButton
+          onPress={navigateToMenu}
+          variant="default"
+          style={styles.button}
+        >
+          Go Back
+        </AwesomeButton>
+      </View>
+
+      {isGenerating && <ActivityIndicator size="large" color="#ffffff" style={styles.feedback} />}
+      {status ? <Text style={styles.statusText}>{status}</Text> : null}
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      width: '100%',
-      height: '100%',
-      backgroundColor: 'blue',
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-  });
-  
+  container: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#1e3a8a',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  actions: {
+    width: '100%',
+    maxWidth: 260,
+  },
+  button: {
+    marginBottom: 14,
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+  feedback: {
+    marginTop: 12,
+  },
+  statusText: {
+    marginTop: 12,
+    color: '#ffffff',
+    textAlign: 'center',
+    fontSize: 15,
+  },
+  errorText: {
+    marginTop: 10,
+    color: '#fecaca',
+    textAlign: 'center',
+    fontSize: 14,
+  },
+});

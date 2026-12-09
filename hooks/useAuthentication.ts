@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 // firebase imports
-import auth from '@react-native-firebase/auth';
+import { getAuth, signInAnonymously as firebaseSignInAnonymously } from '@react-native-firebase/auth';
 
 // amplify imports
 import { fetchAuthSession } from 'aws-amplify/auth';
@@ -9,7 +9,7 @@ export function useAuthentication() {
 
     const signInAnonymouslyFirebase = async () => {
         try {
-            const user = await auth().signInAnonymously();
+            const user = await firebaseSignInAnonymously(getAuth());
             console.log('User signed in anonymously via Firebase');
             console.log(user);
         } catch (error) {
