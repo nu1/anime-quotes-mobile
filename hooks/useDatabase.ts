@@ -4,69 +4,67 @@ import uuid from 'react-native-uuid';
 import { generateClient } from 'aws-amplify/data';
 import { type Schema } from '@/amplify/data/resource'
 // firebase imports
-import database from '@react-native-firebase/database';
+import {
+    getDatabase,
+    ref,
+    set,
+    query,
+    orderByKey,
+    startAt,
+    limitToFirst,
+    get,
+} from '@react-native-firebase/database';
 import axios from 'axios';
 
-const client = generateClient<Schema>();
+import { type StoryDataType } from '@/types/story';
+export type { StoryDataType };
+
+let client: ReturnType<typeof generateClient<Schema>> | null = null;
+const getAmplifyClient = () => {
+    if (!client) {
+        client = generateClient<Schema>();
+    }
+    return client;
+};
 const PAGINATION_LIMIT = 10;
 
 const BASE_URL = Constants.expoConfig?.extra?.baseUrl;
 const BACKEND = Constants.expoConfig?.extra?.backend;
 
-type StoryDataType = {
-    title: string,
-    character: string,
-    quote: string,
-    synopsis: string,
-    characterThumbnailUrl: string,
-    storyThumbnailUrl: string
-}
+export type FetchTokenType = string | null | undefined;
 
-export type FetchTokenType =  string | null | undefined;
-
-export type StoryType = StoryDataType & { storyId: string } | Schema['Story']['type'];
+export type StoryType = (StoryDataType & { storyId?: string; _id?: string }) | Schema['Story']['type'];
 
 export function useDatabase() {
     const createStoryAmplify = async(storyData:Schema['Story']['createType']) => {
-        try {
-            const { errors, data: newStory } = await client.models.Story.create(storyData);
-            console.log(newStory);
-            if(errors){
-                console.log(errors);
-            }
-        } catch (error) {
-            console.log(error);
+        const { errors, data: newStory } = await getAmplifyClient().models.Story.create(storyData);
+        console.log(newStory);
+        if (errors?.length) {
+            throw new Error(errors.map((e) => e.message).join(', '));
         }
+        return newStory;
     }
 
     const createStoryFirebase = async(storyData: StoryDataType) => {
-        const storyId =  uuid.v4();
-        const storyDataWithId = { storyId, ...storyData};
-        try {
-            const ref = 
-            await database().ref('stories/' + storyId).set(storyDataWithId);
-        } catch (error) {
-            console.log(error);
-        }
+        const storyId = uuid.v4();
+        const storyDataWithId = { storyId, ...storyData };
+        await set(ref(getDatabase(), 'stories/' + storyId), storyDataWithId);
+        return storyDataWithId;
     }
 
     const createStoryBare = async(storyData: StoryDataType) => {
         const ADD_STORY = `${BASE_URL}/story/add`;
-        try {
-            const res = await axios.post(ADD_STORY, storyData);
-            console.log(res);
-        } catch (error) {
-            console.log(error);
-        }
+        const res = await axios.post(ADD_STORY, storyData);
+        return res.data;
     }
 
     const createStory = async(storyData: StoryDataType) => {
         if(BACKEND === "firebase"){
-            createStoryFirebase(storyData);
+            return await createStoryFirebase(storyData);
         } else if (BACKEND === "amplify"){
-            createStoryAmplify(storyData);
+            return await createStoryAmplify(storyData);
         } else if (BACKEND === "bare"){
-            createStoryBare(storyData);
+            return await createStoryBare(storyData);
         }
     }
 
@@ -74,7 +72,7 @@ export function useDatabase() {
         let stories: Schema['Story']['type'][] = [];
         let token;
         try {
-            const {data , nextToken : nextTokenRtn} = await client.models.Story.list({
+            const {data , nextToken : nextTokenRtn} = await getAmplifyClient().models.Story.list({
                 limit: PAGINATION_LIMIT,
                 nextToken: nextToken
             });
@@ -94,17 +92,20 @@ export function useDatabase() {
         let token;
         let snapshot;
         try {
-            if(nextToken){
-                snapshot = await database().ref('stories').orderByKey().startAt(nextToken).limitToFirst(fbPaginationLimit).once('value');
-            }else{
-                snapshot = await database().ref('stories').orderByKey().limitToFirst(fbPaginationLimit).once('value');
-            }
+            const db = getDatabase();
+            const storiesRef = ref(db, 'stories');
+            const q = nextToken
+                ? query(storiesRef, orderByKey(), startAt(nextToken), limitToFirst(fbPaginationLimit))
+                : query(storiesRef, orderByKey(), limitToFirst(fbPaginationLimit));
+            snapshot = await get(q);
             snapshot.forEach((child) => {
                 stories.push(child.val());
                 return undefined;
             });
-            const lastStory = stories.pop(); // remove the last story as it is the same as the first story in the next fetch
-            token = lastStory?.storyId;
+            if (stories.length === fbPaginationLimit) {
+                const lastStory = stories.pop(); // remove the last story as it is the same as the first story in the next fetch
+                token = (lastStory as any)?.storyId;
+            }
         } catch (error) {
             console.log(error);
         } finally {
@@ -118,7 +119,7 @@ export function useDatabase() {
         try {
             const res = await axios.get(FETCH_STORIES, {params:{limit: PAGINATION_LIMIT, cursor:nextToken}});
             token = res?.data?.nextCursor;
-            stories = res?.data?.stories;
+            stories = res?.data?.stories ?? [];
         } catch (error) {
             console.log(error);
         } finally {

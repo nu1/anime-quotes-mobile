@@ -7,15 +7,10 @@
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/images/splash.gif",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.nuwannara.profilecreator",
-      "googleServicesFile":"./ios/GoogleService-Info.plist"
+      "googleServicesFile": "./config/firebase/GoogleService-Info.plist"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +18,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.nuwannara.profilecreator",
-      "googleServicesFile":"./android/app/google-services.json"
+      "googleServicesFile": "./config/firebase/google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -32,13 +27,22 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.gif",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
+      "./plugins/withFirebaseBom",
       [
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "static"
+            "useFrameworks": "dynamic"
           }
         }
       ]
@@ -50,7 +54,7 @@
       "eas": {
         "projectId": "11d45e9d-ada0-45e0-8290-243919f256c2"
       },
-      "backend": "bare", //<"amplify" | "firebase" | "bare">
+      "backend": "bare",
       "baseUrl": "http://localhost:3000"
     },
     "owner": "nuwan_nara",

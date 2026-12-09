@@ -1,11 +1,11 @@
-import { ActivityIndicatorComponent, StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 import { Suspense, useState } from 'react';
 import { ComicImagePanel } from "./ComicImagePanel";
 import { ComicTextPanel } from "./ComicTextPanel";
-import { ThemedButton } from "react-native-really-awesome-button";
+import { AwesomeButton } from "./AwesomeButton";
 
-const bgColors = ['#rgba(233,0,0,0.8)', 'rgba(0,189,0,0.8)', 'rgba(0,0,90,0.8)'];
+const bgColors = ['rgba(233,0,0,0.8)', 'rgba(0,189,0,0.8)', 'rgba(0,0,90,0.8)'];
 
 export default function StoryView({story}: {story: any}) {
     // const randomColor = bgColors[Math.floor(Math.random() * bgColors.length)];
@@ -17,7 +17,7 @@ export default function StoryView({story}: {story: any}) {
         colors={[bgColors[0], 'yellow']}
         style={styles.background}
         />
-          <ThemedButton onPress={() => {}} name="bruce" type="secondary" style={styles.button}>{story.title}</ThemedButton>
+          <AwesomeButton onPress={() => {}} variant="secondary" style={styles.button}>{story.title}</AwesomeButton>
         {!showSynopsis ?
             <View style={styles.image}>
                 <ComicImagePanel image={{uri:story.characterThumbnailUrl}}/>

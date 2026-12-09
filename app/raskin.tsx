@@ -44,13 +44,13 @@ const renderItem = ({ item } : {item: StoryType}) => {
 
 
  const close = () => {
-   router.replace('Menu');
+   router.replace('/menu');
   }
 
   return (
     <View style={styles.container}>
       <FlatList
-      keyExtractor={(item) => item.storyId!}
+      keyExtractor={(item, index) => (item as any).storyId ?? (item as any)._id ?? (item as any).id ?? String(index)}
       data={data}
       renderItem={renderItem}
       onEndReached={onEndReached}
