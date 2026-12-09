@@ -12,42 +12,42 @@ export default function RaskinScreen() {
   const [data, setData] = useState<StoryType[]>([]);
   const tokenRef = useRef<FetchTokenType>(null);
 
-  const {width, height} = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const {fetchStories} = useDatabase();
+  const { fetchStories } = useDatabase();
 
-const onEndReached = async () => {
-  if(tokenRef.current){
-    fetchData();
+  const onEndReached = async () => {
+    if (tokenRef.current) {
+      fetchData();
+    }
   }
-}
 
-const fetchData = async () => {
-  const res = await fetchStories(tokenRef.current);
-  console.log(res?.stories.length, res?.token);
-  const token = res?.token;
-  const stories = res?.stories ?? [];
-  tokenRef.current = token;
-  setData([...data, ...stories]);
+  const fetchData = async () => {
+    const res = await fetchStories(tokenRef.current);
+    console.log(res?.stories.length, res?.token);
+    const token = res?.token;
+    const stories = res?.stories ?? [];
+    tokenRef.current = token;
+    setData([...data, ...stories]);
 
-}
+  }
 
 
-const renderItem = ({ item } : {item: StoryType}) => {
-  return (
-    <View style={[styles.pageContainer, {height, width}]}>
-      <StoryView story={item} />
-    </View>
-  );
-}
+  const renderItem = ({ item }: { item: StoryType }) => {
+    return (
+      <View style={[styles.pageContainer, { height, width }]}>
+        <StoryView story={item} />
+      </View>
+    );
+  }
 
   useEffect(() => {
     fetchData()
-  },[]);
+  }, []);
 
 
- const close = () => {
-   router.replace({ pathname: '/menu', params: { skipAnimation: 'true' } });
+  const close = () => {
+    router.replace({ pathname: '/menu', params: { skipAnimation: 'true' } });
   }
 
   return (
@@ -65,48 +65,48 @@ const renderItem = ({ item } : {item: StoryType}) => {
         <Text style={styles.backText}>Back</Text>
       </Pressable>
       <FlatList
-      keyExtractor={(item, index) => (item as any).storyId ?? (item as any)._id ?? (item as any).id ?? String(index)}
-      data={data}
-      renderItem={renderItem}
-      onEndReached={onEndReached}
-      pagingEnabled={true}
-      onEndReachedThreshold={0.5}
-      windowSize={3}
-    />
+        keyExtractor={(item, index) => (item as any).storyId ?? (item as any)._id ?? (item as any).id ?? String(index)}
+        data={data}
+        renderItem={renderItem}
+        onEndReached={onEndReached}
+        pagingEnabled={true}
+        onEndReachedThreshold={0.5}
+        windowSize={3}
+      />
     </View>
   );
 }
 
 
 const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      width: '100%',
-      height:'100%',
-      backgroundColor: 'yellow',
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    pageContainer: {
-      justifyContent: 'center',
-      backgroundColor: 'red',
-      alignItems: 'center',
-    },
-    backButton: {
-      position: 'absolute',
-      left: 16,
-      zIndex: 10,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      backgroundColor: 'rgba(0,0,0,0.55)',
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 20,
-    },
-    backText: {
-      color: '#fff',
-      fontSize: 15,
-      fontWeight: '600',
-    },
-  });
+  container: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'green',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pageContainer: {
+    justifyContent: 'center',
+    backgroundColor: 'red',
+    alignItems: 'center',
+  },
+  backButton: {
+    position: 'absolute',
+    left: 16,
+    zIndex: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  backText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+});

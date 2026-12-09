@@ -1,0 +1,13 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "stories": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$storyId": {
+        ".validate": "newData.hasChildren(['storyId', 'title', 'character', 'quote'])"
+      }
+    }
+  }
+}

@@ -1,15 +1,22 @@
 {
-  "name": "profile-creator",
+  "name": "anime-quotes-mobile",
   "main": "expo-router/entry",
   "version": "51.0.31",
   "scripts": {
     "start": "expo start",
+    "start:bare": "BACKEND=bare expo start",
+    "start:firebase": "BACKEND=firebase expo start",
+    "start:amplify": "BACKEND=amplify expo start",
+    "amplify:sandbox": "npx ampx sandbox",
+    "prebuild": "expo prebuild",
+    "prebuild:clean": "expo prebuild --clean",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "jest --watchAll",
     "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed-stories.ts"
   },
   "jest": {
