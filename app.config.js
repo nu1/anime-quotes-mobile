@@ -25,6 +25,11 @@ module.exports = ({ config }) => {
   const baseUrl = process.env.BASE_URL || process.env.EXPO_PUBLIC_BASE_URL || 'http://localhost:3000';
   const bundleId = process.env.APP_BUNDLE_ID || 'com.animequotes.mobile';
   const easProjectId = process.env.EAS_PROJECT_ID;
+  const firebaseEmulator =
+    process.env.FIREBASE_EMULATOR === 'true' ||
+    process.env.EXPO_PUBLIC_FIREBASE_EMULATOR === 'true';
+  const firebaseEmulatorHost =
+    process.env.FIREBASE_EMULATOR_HOST || process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST;
 
   const hasIosGoogleServices = fs.existsSync(path.resolve(__dirname, iosGoogleServicesPath));
   const hasAndroidGoogleServices = fs.existsSync(path.resolve(__dirname, androidGoogleServicesPath));
@@ -87,6 +92,8 @@ module.exports = ({ config }) => {
     extra: {
       backend,
       baseUrl,
+      ...(firebaseEmulator ? { firebaseEmulator: true } : {}),
+      ...(firebaseEmulatorHost ? { firebaseEmulatorHost } : {}),
       ...(amplifyOutputs ? { amplifyOutputs } : {}),
       ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
     },

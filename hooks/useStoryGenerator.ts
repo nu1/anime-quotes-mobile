@@ -19,6 +19,7 @@ export function useStoryGenerator() {
     setStatus('Fetching random anime quote...');
     try {
       const story = await fetchRandomAnimeStory();
+      setStatus('Saving story...');
       await createStory(story);
       setStatus(`Saved "${story.title}" — ${story.character}`);
     } catch (err) {
@@ -35,8 +36,9 @@ export function useStoryGenerator() {
       setError(null);
       try {
         for (let i = 0; i < count; i++) {
-          setStatus(`Creating story ${i + 1} of ${count}...`);
+          setStatus(`Fetching story ${i + 1} of ${count}...`);
           const story = await fetchRandomAnimeStory();
+          setStatus(`Saving story ${i + 1} of ${count}...`);
           await createStory(story);
           setStatus(`Saved ${i + 1}/${count}: "${story.title}"`);
           if (i < count - 1) {
@@ -45,6 +47,7 @@ export function useStoryGenerator() {
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed during batch generation');
+        setStatus(null);
       } finally {
         setIsGenerating(false);
       }

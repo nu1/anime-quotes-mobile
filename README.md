@@ -114,6 +114,20 @@ The `firebase` backend uses `@react-native-firebase/app`, `@react-native-firebas
    BACKEND=firebase npm run android
    ```
 
+### Local Firebase Emulator Suite (Optional)
+
+You can run Auth (`:9099`) and Realtime Database (`:9000`) locally using [`firebase.json`](./firebase.json) and [`config/firebase/database.rules.json`](./config/firebase/database.rules.json) (Emulator UI at `http://localhost:4000`, requires Java):
+
+```bash
+# Terminal 1: start Auth + RTDB emulators
+npm run firebase:emulators
+
+# Terminal 2: start Expo pointed at the local emulators
+npm run start:firebase:emulator
+```
+
+*(Uses `127.0.0.1` on iOS/Web and `10.0.2.2` on Android emulators automatically, or override with `FIREBASE_EMULATOR_HOST`.)*
+
 ---
 
 ## Optional: Switching to AWS Amplify Gen 2 (Bring Your Own Account)
@@ -142,7 +156,9 @@ The `amplify` backend uses the Gen 2 definitions in [`amplify/backend.ts`](./amp
 | `npm start` | Start Expo dev server (uses `BACKEND` from `.env` or defaults to `bare`) |
 | `npm run start:bare` | Start Expo with `BACKEND=bare` |
 | `npm run start:firebase` | Start Expo with `BACKEND=firebase` |
+| `npm run start:firebase:emulator` | Start Expo connected to the local Firebase Emulator Suite |
 | `npm run start:amplify` | Start Expo with `BACKEND=amplify` |
+| `npm run firebase:emulators` | Start local Firebase Auth & Realtime Database emulators |
 | `npm run amplify:sandbox` | Deploy/watch AWS Amplify Gen 2 sandbox (`npx ampx sandbox`) |
 | `npm run prebuild` / `prebuild:clean` | Generate native `ios/` and `android/` directories |
 | `npm run ios` / `android` / `web` | Build and launch on target platform |
