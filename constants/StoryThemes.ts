@@ -217,6 +217,9 @@ export const STORY_THEMES: readonly StoryTheme[] = [
 
 export const DEFAULT_STORY_THEME: StoryTheme = STORY_THEMES[0];
 
+const FNV1A_32_OFFSET_BASIS = 0x811c9dc5;
+const FNV1A_32_PRIME = 0x01000193;
+
 /**
  * Deterministically picks a theme for a story seed using FNV-1a 32-bit hashing.
  */
@@ -225,10 +228,10 @@ export function getStoryTheme(seed?: string | number): StoryTheme {
     return DEFAULT_STORY_THEME;
   }
   const input = String(seed);
-  let hash = 0x811c9dc5;
+  let hash = FNV1A_32_OFFSET_BASIS;
   for (let i = 0; i < input.length; i += 1) {
     hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
+    hash = Math.imul(hash, FNV1A_32_PRIME);
   }
   const index = (hash >>> 0) % STORY_THEMES.length;
   return STORY_THEMES[index];
