@@ -28,6 +28,7 @@ The app’s primary feature—a full-screen, endless-scrolling anime quote feed 
 
 - `app/raskin.tsx` — Full-screen vertical pager / endless scroller consuming `fetchStories(nextToken)`
 - `app/create.tsx` — Single and batch quote generation (Animechan + AniList GraphQL enrichment)
+- `constants/StoryThemes.ts` — Curated multi-color comic story themes, deterministic FNV-1a hashing/shuffling, and WCAG 2.1 contrast helpers
 - `hooks/useDatabase.ts` — Unified `createStory` / `fetchStories` adapter switching on `backend`
 - `hooks/useAuthentication.ts` — Unified anonymous/guest sign-in adapter
 - `backend-config.ts` — Conditional Amplify / Firebase initialization
@@ -35,6 +36,20 @@ The app’s primary feature—a full-screen, endless-scrolling anime quote feed 
 - `amplify/` — AWS Amplify Gen 2 auth and data resource definitions
 - `config/firebase/` — Example Firebase configs and Realtime Database rules
 - `scripts/seed-stories.ts` — CLI script to seed random anime quote stories into the `bare` server
+
+---
+
+## Story Themes & WCAG AA Accessibility
+
+Each card in the quote feed uses a coordinated comic palette from `STORY_THEMES` in [`constants/StoryThemes.ts`](./constants/StoryThemes.ts) covering the `StoryView` background `LinearGradient`, `ComicImagePanel`, `ComicTextPanel` (with distinct colors for quote vs. synopsis modes), and `AwesomeButton`.
+
+- **Varied without flicker:** `app/raskin.tsx` shuffles `STORY_THEMES` once per session via `shuffleThemes()` so consecutive cards stay varied without repeating or changing color on re-render; standalone `StoryView` instances fall back to deterministic `getStoryTheme()` hashing.
+- **WCAG 2.1 AA contrast compliance:** Built-in sRGB relative luminance and contrast ratio helpers (`getRelativeLuminance`, `getContrastRatio`, `getReadableTextColor`, `isLightColor`) ensure readable ink colors and disable dark text shadows on light-paper themes.
+- **Automated contrast verification:** [`constants/__tests__/StoryThemes.test.ts`](./constants/__tests__/StoryThemes.test.ts) asserts that every theme meets `>= 4.5:1` (WCAG AA) contrast across quote text, synopsis text, and title button labels:
+
+```bash
+npm test -- --watchAll=false constants/__tests__/StoryThemes.test.ts
+```
 
 ---
 
