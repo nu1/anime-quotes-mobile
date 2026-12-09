@@ -1,35 +1,48 @@
-import { MotiImage, MotiView } from "moti";
-import { Image, View, StyleSheet } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Image, Pressable, StyleSheet } from "react-native";
 import { SpeechBubble } from "./SpeechBubble";
-import { useState } from "react";
-import { MotiPressable } from "moti/interactions";
 
 export function Character() {
-
     const [showSpeech, setShowSpeech] = useState(false);
+    const opacity = useRef(new Animated.Value(0)).current;
 
-    return(
-        <MotiView transition={{type:'spring', duration:1000}} from={{opacity:0}} animate={{opacity:1}}  style={styles.container}>
-            <MotiPressable onPressIn={() => setShowSpeech(true)} onPressOut={() => setShowSpeech(false)}>
-            <MotiImage style={styles.image} source={require('../assets/images/profile.png')} />
-            {showSpeech ? <SpeechBubble text={"Hello"}/> : null}
-            </MotiPressable>
-        </MotiView>
-    )
+    useEffect(() => {
+        Animated.timing(opacity, {
+            toValue: 1,
+            duration: 1000,
+            useNativeDriver: true,
+        }).start();
+    }, [opacity]);
 
+    return (
+        <Animated.View style={[styles.container, { opacity }]}>
+            <Pressable
+                style={styles.pressable}
+                onPressIn={() => setShowSpeech(true)}
+                onPressOut={() => setShowSpeech(false)}
+            >
+                <Image style={styles.image} source={require('../assets/images/profile.png')} />
+                {showSpeech ? <SpeechBubble text={"Hello"} /> : null}
+            </Pressable>
+        </Animated.View>
+    );
 }
 
 const styles = StyleSheet.create({
-    container:{
-        position:'absolute',
-        width:'100%',
-        height:'100%',
+    container: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
     },
-    image:{
-        left:'-20%',
+    pressable: {
+        width: '100%',
+        height: '100%',
+    },
+    image: {
+        left: '-20%',
         top: '45%',
-        width:'80%',
-        height:'90%',
-        resizeMode:'contain'
+        width: '80%',
+        height: '90%',
+        resizeMode: 'contain'
     }
 });
