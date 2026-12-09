@@ -67,39 +67,39 @@ export async function fetchRandomAnimeStory(): Promise<StoryDataType> {
   let characterThumbnailUrl = '';
 
   try {
-    const anilistRes = await fetch(ANILIST_GRAPHQL_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        query: ANILIST_QUERY,
-        variables: {
-          anime: title,
-          char: stripDiacritics(character),
-        },
-      }),
-    });
+      const anilistRes = await fetch(ANILIST_GRAPHQL_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: ANILIST_QUERY,
+          variables: {
+            anime: title,
+            char: stripDiacritics(character),
+          },
+        }),
+      });
 
-    if (anilistRes.ok) {
-      const anilistJson = (await anilistRes.json()) as AniListResponse;
-      const media = anilistJson?.data?.Media;
-      const charData = anilistJson?.data?.Character;
+      if(anilistRes.ok) {
+        const anilistJson = (await anilistRes.json()) as AniListResponse;
+    const media = anilistJson?.data?.Media;
+    const charData = anilistJson?.data?.Character;
 
-      if (media?.description) {
-        synopsis = stripHtmlTags(media.description) || synopsis;
-      }
-      storyThumbnailUrl = media?.coverImage?.large ?? '';
-      characterThumbnailUrl = charData?.image?.large ?? storyThumbnailUrl;
+    if (media?.description) {
+      synopsis = stripHtmlTags(media.description) || synopsis;
     }
-  } catch (err) {
-    console.warn('AniList enrichment failed, continuing with quote only:', err);
+    storyThumbnailUrl = media?.coverImage?.large ?? '';
+    characterThumbnailUrl = charData?.image?.large ?? storyThumbnailUrl;
   }
+  } catch (err) {
+  console.warn('AniList enrichment failed, continuing with quote only:', err);
+}
 
-  return {
-    title,
-    character,
-    quote,
-    synopsis,
-    characterThumbnailUrl,
-    storyThumbnailUrl,
-  };
+return {
+  title,
+  character,
+  quote,
+  synopsis,
+  characterThumbnailUrl,
+  storyThumbnailUrl,
+};
 }

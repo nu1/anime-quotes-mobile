@@ -36,7 +36,7 @@ export type FetchTokenType = string | null | undefined;
 export type StoryType = (StoryDataType & { storyId?: string; _id?: string }) | Schema['Story']['type'];
 
 export function useDatabase() {
-    const createStoryAmplify = async(storyData:Schema['Story']['createType']) => {
+    const createStoryAmplify = async (storyData: Schema['Story']['createType']) => {
         const { errors, data: newStory } = await getAmplifyClient().models.Story.create(storyData);
         console.log(newStory);
         if (errors?.length) {
@@ -45,34 +45,35 @@ export function useDatabase() {
         return newStory;
     }
 
-    const createStoryFirebase = async(storyData: StoryDataType) => {
+    const createStoryFirebase = async (storyData: StoryDataType) => {
         const storyId = uuid.v4();
         const storyDataWithId = { storyId, ...storyData };
         await set(ref(getDatabase(), 'stories/' + storyId), storyDataWithId);
         return storyDataWithId;
     }
 
-    const createStoryBare = async(storyData: StoryDataType) => {
+    const createStoryBare = async (storyData: StoryDataType) => {
         const ADD_STORY = `${BASE_URL}/story/add`;
         const res = await axios.post(ADD_STORY, storyData);
         return res.data;
     }
 
-    const createStory = async(storyData: StoryDataType) => {
-        if(BACKEND === "firebase"){
+    const createStory = async (storyData: StoryDataType) => {
+        if (BACKEND === "firebase") {
             return await createStoryFirebase(storyData);
-        } else if (BACKEND === "amplify"){
+        } else if (BACKEND === "amplify") {
             return await createStoryAmplify(storyData);
-        } else if (BACKEND === "bare"){
+        } else if (BACKEND === "bare") {
             return await createStoryBare(storyData);
         }
+        throw new Error(`Unsupported backend: ${String(BACKEND)}`);
     }
 
     const fetchStoriesAmplify = async (nextToken?: FetchTokenType) => {
         let stories: Schema['Story']['type'][] = [];
         let token;
         try {
-            const {data , nextToken : nextTokenRtn} = await getAmplifyClient().models.Story.list({
+            const { data, nextToken: nextTokenRtn } = await getAmplifyClient().models.Story.list({
                 limit: PAGINATION_LIMIT,
                 nextToken: nextToken
             });
@@ -81,7 +82,7 @@ export function useDatabase() {
         } catch (error) {
             console.log(error);
         } finally {
-            return {stories, token};
+            return { stories, token };
         }
 
     }
@@ -109,31 +110,31 @@ export function useDatabase() {
         } catch (error) {
             console.log(error);
         } finally {
-            return {stories, token};
+            return { stories, token };
         }
     }
-    const fetchStoriesBare = async(nextToken?: FetchTokenType) => {
+    const fetchStoriesBare = async (nextToken?: FetchTokenType) => {
         const FETCH_STORIES = `${BASE_URL}/story/fetch`;
         let stories: StoryType[] = [];
         let token;
         try {
-            const res = await axios.get(FETCH_STORIES, {params:{limit: PAGINATION_LIMIT, cursor:nextToken}});
+            const res = await axios.get(FETCH_STORIES, { params: { limit: PAGINATION_LIMIT, cursor: nextToken } });
             token = res?.data?.nextCursor;
             stories = res?.data?.stories ?? [];
         } catch (error) {
             console.log(error);
         } finally {
-            return {stories, token};
+            return { stories, token };
         }
 
     }
 
-    const fetchStories = async (nextToken?:FetchTokenType) => {
-        if(BACKEND === "firebase"){
+    const fetchStories = async (nextToken?: FetchTokenType) => {
+        if (BACKEND === "firebase") {
             return fetchStoriesFirebase(nextToken);
-        } else if (BACKEND === "amplify"){
+        } else if (BACKEND === "amplify") {
             return fetchStoriesAmplify(nextToken);
-        } else if (BACKEND === "bare"){
+        } else if (BACKEND === "bare") {
             return fetchStoriesBare(nextToken)
         }
     }
